@@ -11,3 +11,4 @@
 #include "launch.h"
 #include <wxl/Microsoft.UI.Composition.h>
 #include <wxl/Microsoft.UI.Xaml.Hosting.h>
+#include "CompositionWindow.h"

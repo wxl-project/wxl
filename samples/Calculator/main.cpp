@@ -2,7 +2,8 @@
 
 using namespace wxl;
 
-namespace {
+namespace presets {
+    using namespace wxl::dsl;
 
     // Лампа сцены: сверху и немного слева — 105°, если считать от горизонтали
     // против часовой стрелки, — и поднята на 50° над поверхностью; тёплый
@@ -24,38 +25,24 @@ namespace {
 
     // Панель под лампой на высоте height (в радиусах градиента): фоновый
     // свет ровный, ключевой спадает от проекции лампы к краю.
-    consteval Glow glow(Color albedo, double height) {
+    consteval Glow glow(Color albedo, double lampHeight) {
         return {
-            Relief::under(albedo, lamp, 0.0, height),
-            Relief::under(albedo, lamp, 0.5 * glowRadius, height),
-            Relief::under(albedo, lamp, glowRadius, height),
-        };
-    }
-
-    // Шаблон фона панели: кисть строится при применении
-    Template<RadialGradientBrush> backgroundTemplate(Glow const& tones) {
-        using namespace wxl::dsl;
-        return {
-            center = Point {0.33f, 0.33f},
-            gradientOrigin = {0.33f, 0.33f},
-            radiusX = glowRadius,
-            radiusY = glowRadius,
-            Template<GradientStop> {tones.centre, offset = 0.0},
-            Template<GradientStop> {tones.mid, offset = 0.5},
-            Template<GradientStop> {tones.edge, offset = 1.0},
+            Relief::under(albedo, lamp, 0.0, lampHeight),
+            Relief::under(albedo, lamp, 0.5 * glowRadius, lampHeight),
+            Relief::under(albedo, lamp, glowRadius, lampHeight),
         };
     }
 
     // Общий стиль для шрифтового оформления LCD-экрана калькулятора
-    auto const lcdDisplayPreset = Preset {
-        dsl::fontFamily = FontFamily{u"Assets/digitalism.ttf#Digitalism"},
-        dsl::foreground = Template<SolidColorBrush>{rgb(44, 58, 28)},
-        dsl::hAlign.stretch,
-        dsl::textAlignment.right,
+    auto const lcdDisplay = Preset {
+        fontFamily = FontFamily{u"Assets/digitalism.ttf#Digitalism"},
+        foreground = Template<SolidColorBrush>{rgb(44, 58, 28)},
+        hAlign.stretch,
+        textAlignment.right,
         FontWeight {600},
         HaloEffect {
-            dsl::color = rgb(92, 138, 32),
-            dsl::blurRadius = 14.0f
+            color = rgb(92, 138, 32),
+            blurRadius = 14.0f
         },
     };
 
@@ -63,6 +50,18 @@ namespace {
     // выше и светит ровнее. Панель клавиш -- ровный тёмно-серый пластик,
     // темнее графитовых клавиш.
     constexpr Glow lcdGlow = glow(rgb(208, 220, 170), 2.0);
+
+    // Шаблон фона панели: кисть строится при применении
+    Template<RadialGradientBrush> lcdBackground {
+        center = Point{0.33f, 0.33f},
+        gradientOrigin = {0.33f, 0.33f},
+        radiusX = glowRadius,
+        radiusY = glowRadius,
+        Template<GradientStop>{lcdGlow.centre, offset = 0.0},
+        Template<GradientStop>{lcdGlow.mid, offset = 0.5},
+        Template<GradientStop>{lcdGlow.edge, offset = 1.0},
+    };
+
     constexpr Color panel = rgb(50, 52, 56);
 
     // Кант для псевдообъёма: блик слева сверху, тень справа снизу. Рисует его
@@ -70,50 +69,28 @@ namespace {
     constexpr Color rimLight = rgba(255, 255, 255, 0.46);
     constexpr Color rimShade = rgba(52, 52, 52, 0.55);
 
-    // Три вида клавиш: чернила и материал, остальное -- свет и форма по
-    // умолчанию эффекта. Нажатие: вспышка пятна, знак и лицо уходят вниз и
-    // вправо, клавиша темнеет; лампа пятна не ныряет.
-    Button3DEffect numericKey {
-        dsl::foreground = rgb(237, 239, 242),
-        dsl::background = rgb(68, 72, 79),
-        dsl::pressDivesLamp = false,
-        dsl::pressFlashes = true,
-        dsl::pressMovesLabel = true,
-        dsl::pressShades = true,
-    };
-
-    Button3DEffect actionKey {
-        dsl::foreground = rgb(204, 217, 245),
-        dsl::background = rgb(48, 68, 116),
-        dsl::pressDivesLamp = false,
-        dsl::pressFlashes = true,
-        dsl::pressMovesLabel = true,
-        dsl::pressShades = true,
-    };
-
-    Button3DEffect terminalKey {
-        dsl::foreground = rgb(255, 227, 180),
-        dsl::background = rgb(176, 98, 30),
-        dsl::pressDivesLamp = false,
-        dsl::pressFlashes = true,
-        dsl::pressMovesLabel = true,
-        dsl::pressShades = true,
-    };
-
     // Раскладка клавиши — скругление, отступ
     // и растяжение содержимого. Вид клавиши даёт Button3DEffect.
-    Preset keyLayoutPreset {
+    Preset keyLayout {
         CornerRadius {9},
         Padding {1},
-        dsl::horizontalContentAlignment = dsl::hAlign.stretch,
-        dsl::verticalContentAlignment = dsl::vAlign.stretch,
+        horizontalContentAlignment = hAlign.stretch,
+        verticalContentAlignment = vAlign.stretch,
     };
-}
+
+    Preset button3DEffect {
+        pressDivesLamp = false,
+        pressFlashes = true,
+        pressMovesLabel = true,
+        pressShades = true,
+    };
+ }
 
 using calculator::Calc;
 
 wxl::Teardown wxl_launched() {
     using namespace wxl::dsl;
+
     // В простейших сценариях объекты типа Calc или отдельные
     // observable<T> можно оформлять в виде глобальных переменых и
     // не обслуживать время жизни динамически созданных объектов-моделей.
@@ -126,6 +103,27 @@ wxl::Teardown wxl_launched() {
     // Голый указатель для дешевого захвата
     Calc * calc = calcKeeper.get();
 
+    // Три вида клавиш: чернила и материал, остальное -- свет и форма по
+    // умолчанию эффекта. Нажатие: вспышка пятна, знак и лицо уходят вниз и
+    // вправо, клавиша темнеет; лампа пятна не ныряет.
+    Button3DEffect numericKey{
+        foreground = rgb(237, 239, 242),
+        background = rgb(68, 72, 79),
+        presets::button3DEffect,
+    };
+
+    Button3DEffect actionKey{
+        foreground = rgb(204, 217, 245), 
+        background = rgb(48, 68, 116),
+        presets::button3DEffect,
+    };
+
+    Button3DEffect terminalKey{
+        foreground = rgb(255, 227, 180), 
+        background = rgb(176, 98, 30),
+        presets::button3DEffect,
+    };
+
     auto selectButtonEffect = [&](char16_t key) {
         return calculator::isNumeric(key)  ? numericKey
              : calculator::isTerminal(key) ? terminalKey
@@ -133,16 +131,17 @@ wxl::Teardown wxl_launched() {
     };
 
     // Декларативное описание всего интерфейса в рамках единого C++ выражения
-    auto mainWindow = Window {
+    auto mainWindow = CompositionWindow {
         title = u"WXL Calculator",
-        minSize = {320, 420},
+        minSize = {320, 420}, 
+        darkFrame = true,
 
         // Корпус — сама сетка клавиш: фон, кант и фокус надеты прямо на неё.
         content = Grid {
             requestedTheme = ElementTheme::Dark,
-            BevelEffect {rimLight, rimShade, strokeThickness = 2.0f},
+            BevelEffect{presets::rimLight, presets::rimShade, strokeThickness = 2.0f},
             isTabStop = true,
-            background = SolidColorBrush {color = panel},
+            background = SolidColorBrush {color = presets::panel},
             CornerRadius {6},
             Padding {16},
             rowSpacing = 12,
@@ -172,10 +171,10 @@ wxl::Teardown wxl_launched() {
             Border {
                 row = 0,
                 columnSpan = 4,
-                background = backgroundTemplate(lcdGlow),
+                background = presets::lcdBackground,
                 borderBrush = rgba(51, 51, 51, 0.753),
                 BorderThickness {4},
-                BevelEffect {rimShade, rimLight},
+                BevelEffect {presets::rimShade, presets::rimLight},
                 CornerRadius {10},
                 Padding {14, 8, 14, 0},
                 Margin {0, 4, 0, 12},
@@ -185,7 +184,7 @@ wxl::Teardown wxl_launched() {
 
                     // Верхняя строка: текущее выражение (формула)
                     TextBlock {
-                        lcdDisplayPreset,
+                        presets::lcdDisplay,
                         row = 0,
                         fontSize = 28,
                         CharacterSpacing {100},
@@ -194,7 +193,7 @@ wxl::Teardown wxl_launched() {
 
                     // Нижняя строка: главное табло (число)
                     TextBlock {
-                        lcdDisplayPreset,
+                        presets::lcdDisplay,
                         row = 1,
                         Margin {0, 8, 0, -4},
                         fontSize = 64,
@@ -212,7 +211,7 @@ wxl::Teardown wxl_launched() {
                         u"123%"
                         u"±0.="> key) {
                 return Button {
-                    keyLayoutPreset,
+                    presets::keyLayout,
                     selectButtonEffect(key.value),
                     hAlign.stretch, vAlign.stretch,
                     row = key.index / 4 + 1,
