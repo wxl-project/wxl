@@ -5,11 +5,20 @@ using namespace wxl;
 namespace presets {
     using namespace wxl::dsl;
 
-    constexpr Color panel = rgb(50, 52, 56);
     // Кант для псевдообъёма: блик слева сверху, тень справа снизу. Рисует его
     // композитор поверх собственной обводки элемента.
     constexpr Color rimLight = rgba(255, 255, 255, 0.46);
     constexpr Color rimShade = rgba(52, 52, 52, 0.55);
+
+    const Preset body {
+        BevelEffect{rimLight, rimShade, strokeThickness = 2.0f},
+        isTabStop = true,
+        background = rgb(50, 52, 56),
+        CornerRadius{6},
+        Padding{16},
+        rowSpacing = 12,
+        columnSpacing = 12,
+    };
 
     // Лампа сцены: сверху и немного слева — 105°, если считать от горизонтали
     // против часовой стрелки, — и поднята на 50° над поверхностью; тёплый
@@ -148,14 +157,8 @@ wxl::Teardown wxl_launched() {
 
         // Корпус — сама сетка клавиш: фон, кант и фокус надеты прямо на неё.
         content = Grid {
+            presets::body,
             requestedTheme = ElementTheme::Dark,
-            BevelEffect{presets::rimLight, presets::rimShade, strokeThickness = 2.0f},
-            isTabStop = true,
-            background = SolidColorBrush {color = presets::panel},
-            CornerRadius {6},
-            Padding {16},
-            rowSpacing = 12,
-            columnSpacing = 12,
             RowDefinitions<u"auto,*,*,*,*,*">,
             ColumnDefinitions<u"*,*,*,*">,
 
