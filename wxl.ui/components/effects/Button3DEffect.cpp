@@ -837,7 +837,7 @@ void Button3DEffect::attach(Button const& button) const {
     SolidColorBrush const clear{rgba(0, 0, 0, 0.0)};
     Apply{
         button,
-        dsl::foreground = SolidColorBrush{impl_->ink},
+        dsl::foreground = impl_->ink,
         dsl::background = clear,
         ThemeBrush{u"ButtonBackgroundPointerOver", clear},
         ThemeBrush{u"ButtonBackgroundPressed", clear},

@@ -13,7 +13,7 @@ namespace presets {
     const Preset body {
         BevelEffect{rimLight, rimShade, strokeThickness = 2.0f},
         isTabStop = true,
-        background = rgb(50, 52, 56),
+        background = rgb(85, 88, 96),
         CornerRadius{6},
         Padding{16},
         rowSpacing = 12,
@@ -51,7 +51,7 @@ namespace presets {
     // Общий стиль для шрифтового оформления LCD-экрана калькулятора
     const Preset lcdDigits{
         fontFamily = FontFamily{u"Assets/digitalism.ttf#Digitalism"},
-        foreground = Template<SolidColorBrush>{rgb(44, 58, 28)},
+        foreground = rgb(44, 58, 28),
         hAlign.stretch,
         textAlignment.right,
         FontWeight {600},
