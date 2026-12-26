@@ -19,16 +19,17 @@
 //
 //     Button {
 //         background = face,
-//         ThemeBrush {L"ButtonBackgroundPointerOver", litFace},
-//         ThemeBrush {L"ButtonBackgroundPressed", dimFace},
+//         ThemeBrush {themeKey.button.BackgroundPointerOver, litFace},
+//         ThemeBrush {themeKey.button.BackgroundPressed, dimFace},
 //     }
 //
 // The names are the framework's, spelled the way it spells them --
-// `ButtonBackgroundPointerOver`, `TextControlBorderBrushFocused` -- and wxl
-// does not enumerate them: which of them exist belongs to the version of the
-// framework the application runs against, and they are documented under
-// "lightweight styling". A name nothing ever looks up is a brush that does
-// nothing, not an error.
+// `ButtonBackgroundPointerOver`, `TextControlBorderBrushFocused` -- and
+// which of them exist belongs to the version of the framework the application
+// runs against; they are documented under "lightweight styling". The names of
+// the button's states are kept boxed in `themeKey` (ThemeKey.h), and a name
+// that is not among them is still written as itself. A name nothing ever looks
+// up is a brush that does nothing, not an error.
 //
 // Which element to write it on is a choice with a cost either way. On a
 // common ancestor one dictionary serves every control under it, and they all
@@ -40,18 +41,27 @@
 #include <wxl/Microsoft.UI.Xaml.h>
 #include "impl/member.h"
 #include "hstring_param.h"
+#include "Box.h"
+#include "ThemeKey.h"
 
 namespace wxl {
 
 class ThemeBrush
 {
 public:
-    ThemeBrush(hstring_param const& key, Brush brush) : key_(key), brush_(std::move(brush)) {}
+    ThemeBrush(hstring_param const& key, Brush brush)
+        : key_{boxValue(key)}, brush_{std::move(brush)} {}
+
+    ThemeBrush(ThemeKey const& key, Brush brush) : key_{key.objKey()}, brush_{std::move(brush)} {}
+
+    ThemeBrush(hstring_param const& key, Color color) : ThemeBrush{key, SolidColorBrush{color}} {}
+
+    ThemeBrush(ThemeKey const& key, Color color) : ThemeBrush{key, SolidColorBrush{color}} {}
 
     template <typename Obj>
         requires std::derived_from<Obj, FrameworkElement>
     void operator()(Obj const& object) const {
-        write(object);
+        apply(object);
     }
 
 private:
@@ -59,12 +69,13 @@ private:
     // the projection, which no public header may name. A member rather than
     // a free function next door -- there is a class here that owns the
     // operation, and the two fields it needs are its own.
-    void write(FrameworkElement const& element) const;
+    void apply(FrameworkElement const& element) const;
 
-    // The name is kept rather than the caller's view of it: this is written
-    // in the braces of a description, and a description outlives the
-    // expression that built it -- a preset is worn long after.
-    hstring key_;
+    // The name, boxed here rather than on every apply: this is written in the
+    // braces of a description, and a description outlives the expression that
+    // built it -- a preset is worn long after. For a ThemeKey it is the very
+    // object the key keeps, so all the brushes under one name share it.
+    Object key_;
 
     Brush brush_;
 };

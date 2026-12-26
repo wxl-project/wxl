@@ -153,9 +153,9 @@ struct Relief {
     /// it, at `distance` from the lamp's foot. The key falls off with the
     /// distance, the ambient reaches everywhere alike: the tones of a lit
     /// panel, for a radial gradient whose origin is the lamp's foot.
-    static constexpr Color under(Color albedo, Light const& lamp, double distance, double height) {
+    static constexpr Color under(Color albedo, Light const& lamp, double distance, double lampHeight) {
         Light const here{
-            {0.0, 0.0, 1.0}, ColorHelper::shade(lamp.key, falloff(distance, height)), lamp.ambient};
+            {0.0, 0.0, 1.0}, ColorHelper::shade(lamp.key, falloff(distance, lampHeight)), lamp.ambient};
         return Light::illuminate(albedo, here, {0.0, 0.0, 1.0});
     }
 

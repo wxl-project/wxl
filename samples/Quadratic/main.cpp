@@ -14,7 +14,6 @@ import wxl.core;
 
 using namespace wxl;
 using namespace wxl::core;
-using namespace wxl::dsl;
 
 namespace {
 
@@ -86,6 +85,7 @@ struct Equation : sta_refcounted {
 };
 
 namespace presets {
+using namespace wxl::dsl;
 
 // Пресеты — это набор их аргументов, и здесь они константы
 constexpr Preset common {
@@ -115,6 +115,8 @@ constexpr Preset output {
 }  // namespace
 
 wxl::Teardown wxl_launched() {
+    using namespace wxl::dsl;
+
     // Время жизни модели требуется продлить
     auto const model = make_refcounted<Equation>();
     Equation & eq = *model;

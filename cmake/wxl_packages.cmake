@@ -251,7 +251,7 @@ function(_wxl_packages_environment out_msbuild out_sdk out_vc_tools)
     endif()
 
     set(vc_tools "$ENV{VCToolsVersion}")
-    if(NOT vc_tools MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    if(NOT vc_tools MATCHES "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$")
         message(FATAL_ERROR
             "The developer environment names no MSVC toolset (VCToolsVersion is \"${vc_tools}\"). "
             "Configure from a Developer Command Prompt or through tools\\build.ps1.")

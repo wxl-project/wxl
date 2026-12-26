@@ -11,9 +11,9 @@
 #include <wxl/Microsoft.UI.Xaml.Media.Animation.h>
 
 using namespace wxl;
-using namespace wxl::dsl;
 
 namespace {
+using namespace dsl;
 
 gallery::LazyLoadedText referenceHeader{"Snippets/Color/ColorBrushReference.html"};
 gallery::LazyLoadedText referenceCode{"Snippets/Color/ColorBrushReference.h"};
@@ -37,6 +37,7 @@ struct Model {
 }  // namespace
 
 static FrameworkElement colorPage() {
+    using namespace wxl::dsl;
 #include "Snippets/Color/ColorBrushReference.h"
 
     auto const model = gallery::hold<Model>();
@@ -47,10 +48,10 @@ static FrameworkElement colorPage() {
               SelectorBarItem {text = u"Background"}, SelectorBarItem {text = u"Signal"}, SelectorBarItem {text = u"High Contrast"}],
         onSelectionChanged += [model](SelectorBar const& sender, SelectorBarSelectionChangedEventArgs&) {
             auto const selected = sender.selectedItem();
-            auto const items = sender.items();
+            auto const barItems = sender.items();
             int current = 0;
-            for (uint32_t i = 0; i < items.size(); ++i) {
-                if (items[i].text() == selected.text()) {
+            for (uint32_t i = 0; i < barItems.size(); ++i) {
+                if (barItems[i].text() == selected.text()) {
                     current = static_cast<int>(i);
                 }
             }

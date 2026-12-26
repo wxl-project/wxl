@@ -218,6 +218,14 @@ bool Object::is() const {
            static_cast<bool>(impl_->inspectable_.try_as<typename T::Impl::winrt_t>());
 }
 
+// The private side of a wrapper, at the level that wrapper stands for: what
+// the hand-written helpers need to reach the WinRT object it holds. Public
+// headers name no Impl; only the .cpp side of wxl does.
+template <typename T>
+typename T::Impl* get_impl(T const& wrapper) {
+    return Object::Impl::get_typed(wrapper);
+}
+
 class DependencyObject::Impl : public Object::Impl
 {
 public:
