@@ -13,6 +13,7 @@
 using namespace wxl;
 
 namespace {
+using namespace dsl;
 
 gallery::LazyLoadedText referenceHeader{"Snippets/Color/ColorBrushReference.html"};
 gallery::LazyLoadedText referenceCode{"Snippets/Color/ColorBrushReference.h"};
@@ -30,7 +31,7 @@ FrameworkElement section(int index) {
 
 struct Model {
     int previous = 0;
-    Frame frame {dsl::isNavigationStackEnabled = false, dsl::vAlign.stretch};
+    Frame frame {isNavigationStackEnabled = false, vAlign.stretch};
 };
 
 }  // namespace

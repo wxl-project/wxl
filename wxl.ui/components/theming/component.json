@@ -1,0 +1,12 @@
+{
+  "name": "theming",
+  "dependencies": [],
+  "sources": [
+    "ThemeKey.cpp",
+    "ThemeKey.h",
+    "impl/Disposer.cpp",
+    "impl/Disposer.h"
+  ],
+  "libraries": [],
+  "description": "Theme keys: the names of the framework's brushes for lightweight styling, boxed once for reuse, and the disposer that releases them when the module goes."
+}

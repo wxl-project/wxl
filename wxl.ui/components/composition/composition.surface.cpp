@@ -261,21 +261,24 @@ static_assert(std::is_same_v<decltype(&VirtualDrawingSurface::resize),
 // here is the route: it is an unnamed argument like any other, so it goes into
 // a description, into a preset, and into an Apply without any of the three
 // knowing about it -- and it is refused on an object that has no resources of
-// its own, which is everything that is not a FrameworkElement.
+// its own, which is everything that is not a FrameworkElement. A key is
+// either one of themeKey's boxed names or a string of the application's own.
 [[maybe_unused]] void theme_brushes_go_in_the_braces() {
     Button{
         content = L"Go",
         background = SolidColorBrush{rgb(16, 18, 21)},
-        ThemeBrush{L"ButtonBackgroundPointerOver", SolidColorBrush{rgb(27, 31, 37)}},
+        ThemeBrush{themeKey.button.BackgroundPointerOver, SolidColorBrush{rgb(27, 31, 37)}},
+        ThemeBrush{themeKey.button.BackgroundPressed, rgb(9, 10, 12)},
+        ThemeBrush{u"TextControlBorderBrushFocused", rgb(255, 255, 255)},
     };
 
     auto const look = Preset{
-        ThemeBrush{L"ButtonBackgroundPressed", SolidColorBrush{rgb(9, 10, 12)}},
+        ThemeBrush{u"ButtonForegroundPointerOver", SolidColorBrush{rgb(255, 255, 255)}},
     };
 
     Button const button{look};
 
-    Apply{button, ThemeBrush{L"ButtonForegroundPointerOver", SolidColorBrush{rgb(255, 255, 255)}}};
+    Apply{button, ThemeBrush{themeKey.button.ForegroundPressed, SolidColorBrush{rgb(255, 255, 255)}}};
 
     static_assert(!std::invocable<ThemeBrush, SolidColorBrush const&>);
 }

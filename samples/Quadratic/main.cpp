@@ -85,29 +85,30 @@ struct Equation : sta_refcounted {
 };
 
 namespace presets {
+using namespace wxl::dsl;
 
 // Пресеты — это набор их аргументов, и здесь они константы
 constexpr Preset common {
-    dsl::fontSize = 18,
-    dsl::hAlign.center,
-    dsl::vAlign.center,
+    fontSize = 18,
+    hAlign.center,
+    vAlign.center,
 };
 
 constexpr Preset txt {
     common,  // Пресеты могут вкладываться друг в друга
     FontWeight{600},
-    dsl::foreground = colors.blue,
+    foreground = colors.blue,
 };
 
 constexpr Preset input {
     common,
-    dsl::width = 200,
+    width = 200,
 };
 
 constexpr Preset output {
     common,
-    dsl::width = 300,
-    dsl::isReadOnly = true,
+    width = 300,
+    isReadOnly = true,
 };
 
 }  // namespace presets
@@ -115,6 +116,7 @@ constexpr Preset output {
 
 wxl::Teardown wxl_launched() {
     using namespace wxl::dsl;
+
     // Время жизни модели требуется продлить
     auto const model = make_refcounted<Equation>();
     Equation & eq = *model;

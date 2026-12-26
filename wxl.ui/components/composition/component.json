@@ -3,7 +3,8 @@
   "dependencies": [
     "schema",
     "window",
-    "dsl"
+    "dsl",
+    "theming"
   ],
   "sources": [
     "CompositionWindow.cpp",
