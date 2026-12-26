@@ -16,15 +16,16 @@
 
 namespace wxl {
 
-void ThemeBrush::write(FrameworkElement const& element) const {
-    winrt::Microsoft::UI::Xaml::FrameworkElement const& native =
-        *Object::Impl::get_typed<FrameworkElement>(element);
+void ThemeBrush::apply(FrameworkElement const& element) const {
+    winrt::Microsoft::UI::Xaml::FrameworkElement const& native = *get_impl(element);
+
+    winrt::Windows::Foundation::IInspectable key{nullptr};
+    winrt::copy_from_abi(key, key_.get_abi());
 
     // Insert rather than the indexer, and the answer is discarded: replacing
     // is what a second entry under one name means, and there is nothing to
     // report about it.
-    native.Resources().Insert(winrt::box_value(impl::to_winrt(key_)),
-                              *Object::Impl::get_typed<Brush>(brush_));
+    native.Resources().Insert(key, *get_impl(brush_));
 }
 
 }  // namespace wxl

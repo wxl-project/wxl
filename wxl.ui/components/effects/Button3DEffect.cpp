@@ -26,6 +26,7 @@
 #include "DrawingSurface.h"
 #include "Object.impl.h"
 #include "ThemeBrush.h"
+#include "ThemeKey.h"
 #include "Thickness.h"
 #include <wxl/Members.h>
 #include <wxl/Microsoft.UI.Composition.impl.h>
@@ -837,14 +838,16 @@ void Button3DEffect::attach(Button const& button) const {
     SolidColorBrush const clear{rgba(0, 0, 0, 0.0)};
     Apply{
         button,
+        // TODO: cache SolidColorBrushes
         dsl::foreground = impl_->ink,
         dsl::background = clear,
-        ThemeBrush{u"ButtonBackgroundPointerOver", clear},
-        ThemeBrush{u"ButtonBackgroundPressed", clear},
-        ThemeBrush{u"ButtonForegroundPointerOver", SolidColorBrush{impl_->ink}},
-        ThemeBrush{u"ButtonForegroundPressed", *impl_->pressedInk},
-        ThemeBrush{u"ButtonBorderBrushPointerOver", clear},
-        ThemeBrush{u"ButtonBorderBrushPressed", clear},
+        ThemeBrush{themeKey.button.BackgroundPointerOver, clear},
+        ThemeBrush{themeKey.button.BackgroundPressed, clear},
+        ThemeBrush{themeKey.button.ForegroundPointerOver, SolidColorBrush{impl_->ink}},
+        ThemeBrush{themeKey.button.ForegroundPressed, *impl_->pressedInk},
+        ThemeBrush{themeKey.button.BorderBrushPointerOver, clear},
+        ThemeBrush{themeKey.button.BorderBrushPressed, clear},
+
         dsl::borderBrush = clear,
         BorderThickness{outlineWidth},
     };
